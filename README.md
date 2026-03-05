@@ -1,67 +1,74 @@
 # AI Chat API
 
-A FastAPI-powered chat API using Groq's LLM (LLaMA 3.3 70B) with conversation history support.
+A production-structured FastAPI backend with history-aware chat and streaming, powered by Groq-hosted LLMs via LangChain.
+
+## Features
+
+- History-aware chat (multi-turn conversations)
+- Streaming responses via Server-Sent Events
+- Configurable model, temperature, and token limit per request
+- Clean service/router/schema separation
 
 ## Project Structure
-
 ```
-AI-chat/
-├── main.py                 # FastAPI app entry point
+ai-answer-api/
+├── main.py
 ├── routers/
-│   └── chat.py             # Chat endpoint
-├── schemas/
-│   └── chat_schema.py      # Request/Response models
+│   └── chat.py
 ├── services/
-│   └── llm_service.py      # LLM service (Groq + LangChain)
-├── system_prompt.txt        # System prompt for the assistant
-├── .env                     # Environment variables
-└── pyproject.toml           # Project dependencies
+│   └── llm_service.py
+├── schemas/
+│   └── chat_schema.py
+├── system_prompt.txt
+├── .env               # never committed
+├── .gitignore
+├── requirements.txt
+└── README.md
 ```
 
 ## Setup
 
-### 1. Install dependencies
+**1. Clone the repo**
+```bash
+git clone https://github.com/your-username/ai-answer-api.git
+cd ai-answer-api
+```
 
+**2. Install dependencies**
 ```bash
 uv sync
 ```
 
-### 2. Configure environment variables
-
-Create a `.env` file (see `.env.example`):
-
+**3. Create your `.env` file**
 ```
 GROQ_API_KEY=your_groq_api_key_here
 ```
 
-Get your API key from [Groq Console](https://console.groq.com/).
-
-### 3. Run the server
-
+**4. Run the server**
 ```bash
-uv run uvicorn main:app --reload
+uvicorn main:app --reload
 ```
 
-The API will be available at `http://localhost:8000`.
+API will be live at `http://127.0.0.1:8000`
+Swagger docs at `http://127.0.0.1:8000/docs`
 
-## API Endpoints
+## Endpoints
 
-### `GET /`
+| Method | URL | Description |
+|--------|-----|-------------|
+| GET | `/health` | Health check |
+| POST | `/chat/` | History-aware chat |
+| POST | `/chat/stream` | Streaming chat |
 
-Health check — returns a welcome message.
+## Example Request
 
-### `POST /chat`
-
-Send a message to the AI assistant.
-
-**Request Body:**
-
+**POST /chat/**
 ```json
 {
-  "message": "Hello, who are you?",
+  "message": "What is a RAG pipeline?",
   "history": [
-    { "role": "user", "content": "previous question" },
-    { "role": "assistant", "content": "previous answer" }
+    {"role": "user", "content": "What is LangChain?"},
+    {"role": "assistant", "content": "LangChain is a framework for building LLM applications."}
   ],
   "model": "llama-3.3-70b-versatile",
   "temperature": 0.7,
@@ -69,30 +76,16 @@ Send a message to the AI assistant.
 }
 ```
 
-| Field         | Type             | Default                   | Required |
-| ------------- | ---------------- | ------------------------- | -------- |
-| `message`     | string           | —                         | ✅       |
-| `history`     | list of messages | `[]`                      | ❌       |
-| `model`       | string           | `llama-3.3-70b-versatile` | ❌       |
-| `temperature` | float            | `0.7`                     | ❌       |
-| `max_tokens`  | int              | `150`                     | ❌       |
+## Environment Variables
 
-**Response:**
+| Variable | Description |
+|----------|-------------|
+| `GROQ_API_KEY` | Your Groq API key from console.groq.com |
 
-```json
-{
-  "response": "Hello! I'm an AI assistant. How can I help you?",
-  "model": "llama-3.3-70b-versatile"
-}
-```
+## Models Supported
 
-## Interactive Docs
-
-Once the server is running, open **http://localhost:8000/docs** for the Swagger UI to test endpoints interactively.
-
-## Tech Stack
-
-- **[FastAPI](https://fastapi.tiangolo.com/)** — Web framework
-- **[LangChain](https://python.langchain.com/)** — LLM orchestration
-- **[Groq](https://groq.com/)** — LLM inference (LLaMA 3.3 70B)
-- **[uv](https://docs.astral.sh/uv/)** — Package manager
+| Model | Best For |
+|-------|----------|
+| `llama-3.3-70b-versatile` | General use, high quality |
+| `llama3-8b-8192` | Fast, lightweight tasks |
+| `mixtral-8x7b-32768` | Long context (32k tokens) |

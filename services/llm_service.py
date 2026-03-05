@@ -2,7 +2,7 @@ from langchain_groq import ChatGroq
 from langchain_core.messages import HumanMessage, SystemMessage, AIMessage
 from dotenv import load_dotenv
 import os
-
+from typing import Generator
 load_dotenv()
 
 
@@ -14,7 +14,8 @@ class LLMService:
         BASE_DIR = os.path.dirname(os.path.abspath(__file__))
         with open(os.path.join(BASE_DIR, "system_prompt.txt"), "r") as f:
             self.system_prompt = f.read()
- 
+
+
     def _build_llm(
         self, model_name: str, temperature: float, max_tokens: int
     ) -> ChatGroq:
@@ -40,6 +41,20 @@ class LLMService:
                 messages.append(AIMessage(content=msg["content"]))
         messages.append(HumanMessage(content=message))
         return messages
+        
+    def stream(
+        self,
+        message: str,
+        history: list[dict[str, str]] = [],
+        model_name: str = "llama-3.3-70b-versatile",
+        temperature: float = 0.7,
+        max_tokens: int = 150,
+    ) -> Generator[str, None, None]:
+        llm = self._build_llm(model_name, temperature, max_tokens)
+        messages = self._build_messages(message, history)
+        response = llm.stream(messages)
+        for chunk in response:
+            yield chunk.content
 
     def chat(
         self,
