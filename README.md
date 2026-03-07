@@ -61,6 +61,35 @@ uvicorn main:app --reload
 API will be live at `http://127.0.0.1:8000`
 Swagger docs at `http://127.0.0.1:8000/docs`
 
+## Docker
+
+Make sure your `.env` file is created, then:
+
+**Using Docker Compose (recommended)**
+
+```bash
+docker compose up --build
+```
+
+To run in the background:
+
+```bash
+docker compose up --build -d
+```
+
+To stop:
+
+```bash
+docker compose down
+```
+
+**Using Docker directly**
+
+```bash
+docker build -t ai-chat .
+docker run -p 8000:8000 --env-file .env ai-chat
+```
+
 ## Endpoints
 
 | Method | URL                | Description                      |
