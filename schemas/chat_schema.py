@@ -40,3 +40,23 @@ class MovieRequest(BaseModel):
     model: Optional[str] = "llama-3.3-70b-versatile"
     temperature: Optional[float] = 0.4
     max_tokens: Optional[int] = 250
+
+
+class MemoryChatRequest(BaseModel):
+    session_id: str
+    message: str
+    model: str = "llama-3.3-70b-versatile"
+    temperature: float = 0.7
+    max_tokens: int = 500
+
+
+class MemoryChatResponse(BaseModel):
+    session_id: str
+    response: str
+    model: str
+
+
+class SessionInfo(BaseModel):
+    session_id: str
+    message_count: int
+    history: list[Message]

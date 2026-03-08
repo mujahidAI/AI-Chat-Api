@@ -99,3 +99,26 @@ class LLMService:
             {"message": message, "num_recommendations": num_recommendations}
         )
         return result.model_dump()
+
+    def chat_with_memory(
+        self,
+        message: str,
+        session_id: str,
+        model_name: str = "llama-3.3-70b-versatile",
+        temperature: float = 0.7,
+        max_tokens: int = 150,
+    ) -> str:
+        from memory.chat_memory import get_session_history, save_message
+
+        # load history for session
+        history = get_session_history(session_id)
+        save_message(session_id, "user", message)
+        response = self.chat(
+            message=message,
+            history=history,
+            model_name=model_name,
+            temperature=temperature,
+            max_tokens=max_tokens,
+        )
+        save_message(session_id, "assistant", response)
+        return response
